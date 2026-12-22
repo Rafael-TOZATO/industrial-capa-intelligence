@@ -2,7 +2,7 @@
 
 Skill operacional para agentes de IA conduzirem investigações de não conformidades industriais e ciclos CAPA com método, rastreabilidade e entregáveis verificáveis.
 
-## Funcionalidades da skill
+## Funcionalidades
 - Caracterização factual e classificação de risco.
 - Contenção e investigação de causa raiz.
 - Planos de ações corretivas e preventivas.
@@ -27,7 +27,7 @@ Skill operacional para agentes de IA conduzirem investigações de não conformi
 - `docs/security.md`: controles e recomendações.
 
 ## Persistência opcional
-A skill não exige banco de dados. Se a organização desejar persistência estruturada, o arquivo `supabase/schema.sql` oferece uma base Supabase com tabelas, relacionamentos, funções, RLS, auditoria e bucket privado. Revise e teste em projeto próprio antes de produção. O pacote não contém credenciais ou endpoints do autor.
+A skill não exige banco de dados. Se a organização desejar persistência estruturada, `supabase/schema.sql` oferece uma base Supabase com tabelas, relacionamentos, funções, RLS, auditoria e bucket privado. Revise e teste em projeto próprio antes de produção. O pacote não contém credenciais ou endpoints do autor.
 
 Ferramenta complementar: [Supabase Database Builder — Agensi](https://www.agensi.io/skills/supabase-database-builder).
 
