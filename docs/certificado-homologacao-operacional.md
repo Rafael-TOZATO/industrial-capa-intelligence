@@ -30,6 +30,6 @@ Este certificado é um registro interno de homologação do produto. Não consti
 
 ### Resultado
 
-**HOMOLOGADO PARA PUBLICAÇÃO CONTROLADA NA AGNSI.**
+**HOMOLOGADO PARA PUBLICAÇÃO CONTROLADA NA AGENSI.**
 
 Emitido pelo responsável técnico do projeto com base nas evidências de repositório, banco de dados, implantação e declaração de aprovação dos testes funcionais reais pelo responsável pelo produto.
