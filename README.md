@@ -14,9 +14,9 @@ Plataforma para registrar não conformidades, estruturar análise de causa raiz,
 
 ## Estado atual
 
-**MVP funcional em desenvolvimento.** Esta primeira entrega inclui painel de indicadores, cadastro de ocorrências, classificação por prioridade, fluxo de status, registro de causa raiz, ações CAPA, verificação de eficácia, busca, filtros e exportação CSV.
+**Aplicação em integração Supabase.** A interface possui autenticação por e-mail/senha, seleção e criação de organizações, persistência centralizada de registros CAPA e isolamento de acesso por RLS. A validação de produção e os testes de segurança multi-organização devem ser concluídos antes de uso como sistema oficial.
 
-> Importante: nesta versão os dados ficam no armazenamento local do navegador. Não há autenticação, banco de dados central, sincronização entre usuários, backup remoto ou trilha de auditoria inviolável. Não utilizar ainda como sistema oficial de registros regulados ou evidências de auditoria.
+> Atenção: a aplicação não deve ser considerada validada para registros regulados até a conclusão dos testes integrados, da política de backup/restauração e da avaliação formal dos controles. O armazenamento local não é utilizado como banco de dados da aplicação.
 
 ## Executar localmente
 
@@ -37,7 +37,7 @@ npm run build
 npm run lint
 ```
 
-## Fluxo funcional
+## Integração Supabase\n\nO cliente utiliza Supabase Auth para sessões e PostgreSQL para persistência. As tabelas multi-organização aplicam Row Level Security. A chave publishable pode estar no frontend; a chave service-role nunca deve ser exposta ao navegador. Configure as variáveis de ambiente também no ambiente local. As migrações versionadas ficam em `supabase/migrations/`.\n\nO primeiro usuário deve criar uma conta, confirmar o e-mail se a confirmação estiver habilitada no projeto e criar uma organização pela interface.\n\n## Fluxo funcional
 
 1. Registrar uma não conformidade com área, origem, prioridade, descrição e responsável.
 2. Abrir o registro para selecionar a metodologia de análise e documentar a causa raiz.
@@ -61,7 +61,7 @@ npm run lint
 
 - `src/App.tsx`: interface e fluxo do MVP.
 - `src/types.ts`: modelos e estados do domínio.
-- `src/storage.ts`: persistência local versionada.
+- `src/storage.ts`: repositório de persistência Supabase.\n- `src/supabase.ts`: cliente Supabase e configuração de sessão.\n- `supabase/migrations/`: migrações SQL versionadas.
 - `src/styles.css`: identidade visual responsiva.
 - `docs/product-scope.md`: escopo funcional e regras de negócio.
 
