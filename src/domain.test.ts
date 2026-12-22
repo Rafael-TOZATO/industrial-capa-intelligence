@@ -1,0 +1,1 @@
+import {describe,it,expect} from 'vitest'; import {loadFindings,saveFindings} from './storage'; describe('CAPA storage contract',()=>{it('exposes storage functions',()=>{expect(typeof loadFindings).toBe('function');expect(typeof saveFindings).toBe('function')})});
