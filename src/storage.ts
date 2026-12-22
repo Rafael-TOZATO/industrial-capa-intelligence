@@ -1,0 +1,1 @@
+import type {Finding} from './types'; const KEY='industrial-capa-findings-v1'; export function loadFindings():Finding[]{try{const raw=localStorage.getItem(KEY);return raw?JSON.parse(raw) as Finding[]:[]}catch{return []}} export function saveFindings(items:Finding[]):void{localStorage.setItem(KEY,JSON.stringify(items))}
