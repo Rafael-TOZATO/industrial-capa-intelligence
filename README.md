@@ -14,9 +14,9 @@ Plataforma para registrar não conformidades, estruturar análise de causa raiz,
 
 ## Estado atual
 
-**Aplicação em integração Supabase.** A interface possui autenticação por e-mail/senha, seleção e criação de organizações, persistência centralizada de registros CAPA e isolamento de acesso por RLS. A validação de produção e os testes de segurança multi-organização devem ser concluídos antes de uso como sistema oficial.
+**Sistema CAPA funcional em implantação controlada.** A aplicação possui autenticação por e-mail/senha e recuperação de senha, organizações, persistência PostgreSQL, segregação por RLS, cadastro e investigação de não conformidades, plano de ações com responsável/prazo/tipo/status, anexos privados e histórico de auditoria. A organização deve validar seus procedimentos, perfis e política de retenção antes de utilizar o sistema como registro oficial.
 
-> Atenção: a aplicação não deve ser considerada validada para registros regulados até a conclusão dos testes integrados, da política de backup/restauração e da avaliação formal dos controles. O armazenamento local não é utilizado como banco de dados da aplicação.
+> Governança: a aplicação registra dados operacionais e histórico técnico, mas não substitui a validação dos procedimentos internos, a definição de critérios de eficácia nem a aprovação formal da Qualidade. O armazenamento local não é utilizado como banco de dados.
 
 ## Executar localmente
 
