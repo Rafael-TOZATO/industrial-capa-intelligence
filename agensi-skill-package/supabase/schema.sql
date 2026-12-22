@@ -1,0 +1,93 @@
+-- Esquema Supabase independente para Industrial CAPA Intelligence.
+-- Execute em projeto Supabase NOVO sob controle do comprador. Revise antes de produção.
+begin;
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to authenticated;
+do $$ begin create type public.org_role as enum ('admin','quality_manager','quality_analyst','process_owner'); exception when duplicate_object then null; end $$;
+do $$ begin create type public.capa_priority as enum ('Baixa','Média','Alta','Crítica'); exception when duplicate_object then null; end $$;
+do $$ begin create type public.capa_status as enum ('Aberta','Em análise','Ação em andamento','Aguardando eficácia','Encerrada'); exception when duplicate_object then null; end $$;
+do $$ begin create type public.capa_action_status as enum ('Pendente','Em andamento','Concluída'); exception when duplicate_object then null; end $$;
+create table if not exists public.profiles(id uuid primary key references auth.users(id) on delete cascade,full_name text,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create table if not exists public.organizations(id uuid primary key default gen_random_uuid(),name text not null check(length(trim(name)) between 2 and 160),created_by uuid not null references auth.users(id),created_at timestamptz not null default now());
+create table if not exists public.organization_members(organization_id uuid not null references public.organizations(id) on delete cascade,user_id uuid not null references auth.users(id) on delete cascade,role public.org_role not null default 'quality_analyst',created_at timestamptz not null default now(),primary key(organization_id,user_id));
+create table if not exists public.findings(id uuid primary key default gen_random_uuid(),organization_id uuid not null references public.organizations(id) on delete cascade,code text,title text not null check(length(trim(title)) between 3 and 240),area text not null,source text not null,description text not null default '',severity public.capa_priority not null default 'Média',status public.capa_status not null default 'Aberta',owner text not null default 'Não atribuído',created_by uuid not null references auth.users(id),created_at timestamptz not null default now(),updated_at timestamptz not null default now(),root_cause text not null default '',method text not null default '5 Porquês',effectiveness text not null default '',closed_at timestamptz,actions jsonb not null default '[]'::jsonb);
+create table if not exists public.capa_actions(id uuid primary key default gen_random_uuid(),organization_id uuid not null references public.organizations(id) on delete cascade,finding_id uuid not null references public.findings(id) on delete cascade,description text not null check(length(trim(description))>=3),owner text not null,due_date date,status public.capa_action_status not null default 'Pendente',kind text not null default 'Corretiva' check(kind in ('Corretiva','Preventiva')),created_by uuid not null references auth.users(id),created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create table if not exists public.evidence_metadata(id uuid primary key default gen_random_uuid(),organization_id uuid not null references public.organizations(id) on delete cascade,finding_id uuid not null references public.findings(id) on delete cascade,object_path text not null unique,file_name text not null,content_type text not null,size_bytes bigint not null check(size_bytes>0 and size_bytes<=20971520),uploaded_by uuid not null references auth.users(id),created_at timestamptz not null default now());
+create table if not exists public.audit_events(id bigint generated always as identity primary key,organization_id uuid not null references public.organizations(id) on delete cascade,actor_id uuid references auth.users(id) on delete set null,entity_type text not null,entity_id uuid,operation text not null check(operation in ('INSERT','UPDATE','DELETE')),old_data jsonb,new_data jsonb,occurred_at timestamptz not null default now());
+create index if not exists organization_members_user_idx on public.organization_members(user_id,organization_id);
+create index if not exists findings_org_created_idx on public.findings(organization_id,created_at desc);
+create index if not exists capa_actions_org_finding_idx on public.capa_actions(organization_id,finding_id);
+create index if not exists capa_actions_finding_created_idx on public.capa_actions(finding_id,created_at);
+create index if not exists evidence_metadata_finding_date_idx on public.evidence_metadata(organization_id,finding_id,created_at desc);
+create index if not exists audit_events_org_entity_date_idx on public.audit_events(organization_id,entity_id,occurred_at desc);
+create or replace function private.is_org_member(target_org uuid) returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from public.organization_members m where m.organization_id=target_org and m.user_id=(select auth.uid())); $$;
+create or replace function private.has_org_role(target_org uuid,allowed public.org_role[]) returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from public.organization_members m where m.organization_id=target_org and m.user_id=(select auth.uid()) and m.role=any(allowed)); $$;
+create or replace function private.touch_updated_at() returns trigger language plpgsql set search_path='' as $$ begin new.updated_at:=now(); return new; end; $$;
+create or replace function private.audit_row() returns trigger language plpgsql security definer set search_path='' as $$
+declare org_id uuid; entity uuid; oldj jsonb; newj jsonb;
+begin
+ if tg_op='DELETE' then oldj:=to_jsonb(old); org_id:=(oldj->>'organization_id')::uuid; entity:=(oldj->>'id')::uuid;
+ elsif tg_op='UPDATE' then oldj:=to_jsonb(old); newj:=to_jsonb(new); org_id:=(newj->>'organization_id')::uuid; entity:=(newj->>'id')::uuid;
+ else newj:=to_jsonb(new); org_id:=(newj->>'organization_id')::uuid; entity:=(newj->>'id')::uuid; end if;
+ insert into public.audit_events(organization_id,actor_id,entity_type,entity_id,operation,old_data,new_data) values(org_id,(select auth.uid()),tg_table_name,entity,tg_op,oldj,newj);
+ if tg_op='DELETE' then return old; else return new; end if;
+end; $$;
+create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path='' as $$ begin insert into public.profiles(id,full_name) values(new.id,coalesce(new.raw_user_meta_data->>'full_name','')) on conflict(id) do nothing; return new; end; $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users for each row execute function public.handle_new_user();
+create or replace function public.create_organization(org_name text) returns uuid language plpgsql security definer set search_path='' as $$
+declare new_org uuid;
+begin
+ if (select auth.uid()) is null then raise exception 'Authentication required'; end if;
+ if length(trim(coalesce(org_name,'')))<2 or length(trim(org_name))>160 then raise exception 'Organization name must contain 2 to 160 characters'; end if;
+ insert into public.organizations(name,created_by) values(trim(org_name),(select auth.uid())) returning id into new_org;
+ insert into public.organization_members(organization_id,user_id,role) values(new_org,(select auth.uid()),'admin');
+ return new_org;
+end; $$;
+revoke all on function public.create_organization(text) from public,anon;
+grant execute on function public.create_organization(text) to authenticated;
+create trigger profiles_touch before update on public.profiles for each row execute function private.touch_updated_at();
+create trigger findings_touch before update on public.findings for each row execute function private.touch_updated_at();
+create trigger actions_touch before update on public.capa_actions for each row execute function private.touch_updated_at();
+create trigger findings_audit after insert or update or delete on public.findings for each row execute function private.audit_row();
+create trigger actions_audit after insert or update or delete on public.capa_actions for each row execute function private.audit_row();
+create trigger evidence_audit after insert or update or delete on public.evidence_metadata for each row execute function private.audit_row();
+alter table public.profiles enable row level security;
+alter table public.organizations enable row level security;
+alter table public.organization_members enable row level security;
+alter table public.findings enable row level security;
+alter table public.capa_actions enable row level security;
+alter table public.evidence_metadata enable row level security;
+alter table public.audit_events enable row level security;
+create policy profiles_read_self on public.profiles for select to authenticated using(id=(select auth.uid()));
+create policy profiles_update_self on public.profiles for update to authenticated using(id=(select auth.uid())) with check(id=(select auth.uid()));
+create policy org_read_member on public.organizations for select to authenticated using(private.is_org_member(id));
+create policy members_read_org on public.organization_members for select to authenticated using(private.is_org_member(organization_id));
+create policy members_admin_manage on public.organization_members for insert to authenticated with check(private.has_org_role(organization_id,array['admin']::public.org_role[]));
+create policy members_admin_update on public.organization_members for update to authenticated using(private.has_org_role(organization_id,array['admin']::public.org_role[])) with check(private.has_org_role(organization_id,array['admin']::public.org_role[]));
+create policy members_admin_delete on public.organization_members for delete to authenticated using(private.has_org_role(organization_id,array['admin']::public.org_role[]));
+create policy findings_read_member on public.findings for select to authenticated using(private.is_org_member(organization_id));
+create policy findings_insert_member on public.findings for insert to authenticated with check(private.has_org_role(organization_id,array['admin','quality_manager','quality_analyst']::public.org_role[]) and created_by=(select auth.uid()));
+create policy findings_update_manager on public.findings for update to authenticated using(private.has_org_role(organization_id,array['admin','quality_manager','quality_analyst']::public.org_role[])) with check(private.has_org_role(organization_id,array['admin','quality_manager','quality_analyst']::public.org_role[]));
+create policy findings_delete_admin on public.findings for delete to authenticated using(private.has_org_role(organization_id,array['admin']::public.org_role[]));
+create policy actions_read_member on public.capa_actions for select to authenticated using(private.is_org_member(organization_id));
+create policy actions_insert_member on public.capa_actions for insert to authenticated with check(private.has_org_role(organization_id,array['admin','quality_manager','quality_analyst']::public.org_role[]) and created_by=(select auth.uid()) and exists(select 1 from public.findings f where f.id=finding_id and f.organization_id=capa_actions.organization_id));
+create policy actions_update_member on public.capa_actions for update to authenticated using(private.has_org_role(organization_id,array['admin','quality_manager','quality_analyst']::public.org_role[])) with check(private.has_org_role(organization_id,array['admin','quality_manager','quality_analyst']::public.org_role[]));
+create policy actions_delete_manager on public.capa_actions for delete to authenticated using(private.has_org_role(organization_id,array['admin','quality_manager']::public.org_role[]));
+create policy evidence_read_member on public.evidence_metadata for select to authenticated using(private.is_org_member(organization_id));
+create policy evidence_insert_member on public.evidence_metadata for insert to authenticated with check(private.has_org_role(organization_id,array['admin','quality_manager','quality_analyst']::public.org_role[]) and uploaded_by=(select auth.uid()));
+create policy evidence_delete_manager on public.evidence_metadata for delete to authenticated using(private.has_org_role(organization_id,array['admin','quality_manager']::public.org_role[]));
+create policy audit_read_manager on public.audit_events for select to authenticated using(private.has_org_role(organization_id,array['admin','quality_manager']::public.org_role[]));
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('capa-evidence','capa-evidence',false,20971520,array['application/pdf','image/jpeg','image/png','image/webp','text/plain','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']) on conflict(id) do update set public=false,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
+create policy capa_evidence_read on storage.objects for select to authenticated using(bucket_id='capa-evidence' and private.is_org_member(((storage.foldername(name))[1])::uuid));
+create policy capa_evidence_insert on storage.objects for insert to authenticated with check(bucket_id='capa-evidence' and private.has_org_role(((storage.foldername(name))[1])::uuid,array['admin','quality_manager','quality_analyst']::public.org_role[]));
+create policy capa_evidence_delete on storage.objects for delete to authenticated using(bucket_id='capa-evidence' and private.has_org_role(((storage.foldername(name))[1])::uuid,array['admin','quality_manager']::public.org_role[]));
+grant select,update on public.profiles to authenticated;
+grant select on public.organizations to authenticated;
+grant select,insert,update,delete on public.organization_members,public.findings,public.capa_actions to authenticated;
+grant select,insert,delete on public.evidence_metadata to authenticated;
+grant select on public.audit_events to authenticated;
+commit;
+-- A migração de compatibilidade JSONB está documentada em migrations; execute-a
+-- separadamente somente ao migrar dados legados de uma instalação anterior.

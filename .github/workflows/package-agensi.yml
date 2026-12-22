@@ -1,0 +1,26 @@
+name: Package Agensi Skill
+on:
+  push:
+    branches: ['fix/agensi-independent-capa-skill']
+  workflow_dispatch:
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate package contents
+        run: |
+          test -s agensi-skill-package/SKILL.md
+          test -s agensi-skill-package/supabase/schema.sql
+          test -s agensi-skill-package/README.md
+          ! grep -RniE 'aprovad[oa].*Agensi|homologad[oa].*publica|certificado de homologação|industrial-capa-intelligence\.vercel\.app|suktnszivhykaqzutuxm' agensi-skill-package README.md AGENTS.md SKILL.md
+      - name: Build ZIP
+        run: |
+          cd agensi-skill-package
+          zip -r ../industrial-capa-intelligence-agensi-skill.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: industrial-capa-intelligence-agensi-skill
+          path: industrial-capa-intelligence-agensi-skill.zip
+          if-no-files-found: error
+          retention-days: 30
