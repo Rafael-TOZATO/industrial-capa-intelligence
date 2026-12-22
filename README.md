@@ -72,3 +72,8 @@ O software apoia o processo de tratamento, mas não determina automaticamente co
 ## Licença
 
 A definir antes de qualquer distribuição comercial.
+
+
+## Proteção CAPTCHA
+
+A autenticação utiliza hCaptcha nos fluxos de login, cadastro e solicitação de recuperação de senha. Configure `VITE_HCAPTCHA_SITEKEY` na Vercel para os ambientes Production, Preview e Development. A Sitekey é pública e pode ser disponibilizada ao frontend. A Secret key deve permanecer exclusivamente no Supabase em Authentication → Proteção contra ataques; nunca a inclua em variáveis `VITE_`, no repositório ou no navegador. O token obtido pelo componente React é enviado ao Supabase Auth e descartado após cada tentativa. Para desenvolvimento local, adicione o domínio de teste permitido à configuração do site hCaptcha.
