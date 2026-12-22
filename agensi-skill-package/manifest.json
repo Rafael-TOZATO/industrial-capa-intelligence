@@ -1,0 +1,13 @@
+{
+  "name": "industrial-capa-intelligence",
+  "version": "1.0.0",
+  "description": "Agente para investigação de não conformidades industriais, análise de causa raiz, planos CAPA e verificação de eficácia.",
+  "entrypoint": "SKILL.md",
+  "standalone": true,
+  "optional_database": "supabase/schema.sql",
+  "agensi_tool": {
+    "name": "Supabase Database Builder",
+    "url": "https://www.agensi.io/skills/supabase-database-builder",
+    "optional": true
+  }
+}
