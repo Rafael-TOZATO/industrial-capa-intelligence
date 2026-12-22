@@ -8,13 +8,13 @@
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 ![Quality Management](https://img.shields.io/badge/Domain-Industrial%20Quality-0B7285)
 ![CAPA](https://img.shields.io/badge/Workflow-CAPA-157347)
-![Status](https://img.shields.io/badge/Stage-MVP%20in%20development-orange)
+![Status](https://img.shields.io/badge/Stage-Operational%20validation%20in%20progress-yellow)
 
 Plataforma para registrar não conformidades, estruturar análise de causa raiz, acompanhar ações corretivas e preventivas e documentar a verificação de eficácia.
 
 ## Estado atual
 
-**Sistema CAPA funcional em implantação controlada.** A aplicação possui autenticação por e-mail/senha e recuperação de senha, organizações, persistência PostgreSQL, segregação por RLS, cadastro e investigação de não conformidades, plano de ações com responsável/prazo/tipo/status, anexos privados e histórico de auditoria. A organização deve validar seus procedimentos, perfis e política de retenção antes de utilizar o sistema como registro oficial.
+**Sistema CAPA com backend multi-organização e validação operacional em andamento.** A aplicação possui autenticação por e-mail/senha com hCaptcha, organizações, persistência PostgreSQL, segregação por RLS, cadastro e investigação de não conformidades, ações CAPA persistidas na tabela relacional `capa_actions`, anexos privados e histórico de auditoria. A homologação operacional integral depende da execução documentada dos cenários autenticados de ponta a ponta e da validação dos controles organizacionais.
 
 > Governança: a aplicação registra dados operacionais e histórico técnico, mas não substitui a validação dos procedimentos internos, a definição de critérios de eficácia nem a aprovação formal da Qualidade. O armazenamento local não é utilizado como banco de dados.
 
@@ -46,7 +46,7 @@ npm run lint
 5. Registrar a verificação de eficácia e encerrar o ciclo quando houver evidência adequada.
 6. Consultar, filtrar e exportar os registros em CSV.
 
-## Roadmap para produto comercial
+## Persistência relacional das ações CAPA\n\nAs ações são armazenadas em `public.capa_actions`, vinculadas à ocorrência por `finding_id` e à organização por `organization_id`. `src/storage.ts` carrega as ações normalizadas e grava alterações na tabela relacional. A migração `20261222030000_normalize_capa_actions.sql` realiza o backfill idempotente dos registros legados presentes em `findings.actions` (JSONB). O campo JSONB permanece apenas como compatibilidade histórica; novas gravações da aplicação o mantêm vazio. A leitura conserva fallback para registros legados ainda não migrados.\n\nA migração foi aplicada ao projeto Supabase de produção. Na verificação posterior, foram encontrados 2 registros em `capa_actions` e 1 ocorrência com conteúdo legado JSONB. O resultado demonstra o backfill, mas não comprova por si só todos os fluxos de gravação, edição e exclusão autenticados da interface.\n\n## Estado de homologação\n\nA aprovação de TypeScript, testes automatizados e build não equivale à homologação operacional integral. Antes de emitir certificado integral, devem ser anexadas evidências reproduzíveis de: login com hCaptcha; cadastro e confirmação de e-mail; recuperação e redefinição de senha; criação, edição e leitura de ações relacionais; upload e download autenticados de evidências; segregação entre duas organizações com usuários reais; restauração de backup; e revisão dos avisos de segurança do Supabase. Não declarar esses cenários aprovados sem execução observável.\n\n## Roadmap para produto comercial
 
 - Backend persistente e API versionada.
 - Autenticação, autorização por perfil e segregação por organização.
