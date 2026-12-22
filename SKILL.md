@@ -1,29 +1,30 @@
 ---
 name: industrial-capa-intelligence
-description: Apoia o registro e tratamento estruturado de não conformidades industriais, análise de causa raiz, ações corretivas e preventivas e verificação de eficácia.
+description: Apoia equipes industriais no registro de não conformidades, análise de causa raiz, gestão de ações corretivas e preventivas, evidências e verificação de eficácia.
 ---
 
 # Industrial CAPA Intelligence
 
 ## Objetivo
-Apoiar equipes de Qualidade e operações industriais na organização do ciclo de tratamento de não conformidades.
+Apoiar equipes de Qualidade e operações industriais na gestão estruturada e rastreável do ciclo de tratamento de não conformidades.
 
-## Capacidades implementadas no MVP
-- Cadastro e classificação de ocorrências.
-- Priorização por severidade.
-- Atribuição de responsável e área.
-- Registro da metodologia e da análise de causa raiz.
-- Acompanhamento do status.
-- Registro textual da verificação de eficácia.
+## Capacidades
+- Cadastro, classificação e priorização de ocorrências.
+- Registro de área, origem, responsável e descrição.
+- Análise de causa raiz e metodologia utilizada.
+- Ações corretivas e preventivas com responsável, prazo e status, persistidas em tabela relacional.
+- Verificação de eficácia e fluxo de encerramento.
+- Anexos em armazenamento privado e histórico de auditoria.
 - Busca, filtros e exportação CSV.
+- Autenticação e segregação de dados por organização via Supabase.
 
 ## Orientação de uso
 1. Registrar o fato observado com descrição objetiva e requisito relacionado.
 2. Definir prioridade conforme matriz de risco da organização.
 3. Investigar a causa com método apropriado e evidências.
-4. Definir ações proporcionais à causa identificada.
-5. Verificar implementação e eficácia com critérios mensuráveis.
+4. Definir ações proporcionais à causa identificada, com responsáveis e prazos.
+5. Acompanhar implementação e eficácia com critérios mensuráveis.
 6. Encerrar somente após análise e aprovação conforme procedimento interno.
 
-## Limitações
-O MVP não substitui julgamento técnico, auditoria, procedimento interno ou validação normativa. O armazenamento atual é local ao navegador; não usar para dados sensíveis ou como registro oficial multiusuário.
+## Governança e limitações
+A ferramenta apoia o processo, mas não substitui julgamento técnico, auditoria, procedimento interno ou avaliação de conformidade normativa. A homologação operacional interna para publicação controlada está registrada em `docs/certificado-homologacao-operacional.md`. O certificado não representa acreditação independente nem certificação ISO.
