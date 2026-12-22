@@ -24,5 +24,5 @@ Equipes industriais precisam registrar desvios, investigar causas, acompanhar a�
 5. Reabertura deve preservar o histórico anterior.
 6. A priorização deve ser configurável pela organização e não inferida apenas por IA.
 
-## Limites da versão atual
-O MVP inicial é uma demonstração funcional local com persistência no navegador. Não oferece multiusuário, backend central, anexos, controle de acesso ou trilha de auditoria. Não deve ser usado como sistema oficial até que esses controles sejam implementados e validados.
+## Persistência e limites de homologação
+A versão atual utiliza Supabase Auth, PostgreSQL, RLS por organização, armazenamento privado de evidências e eventos de auditoria. As ações CAPA são persistidas na tabela relacional `capa_actions`; os registros legados em `findings.actions` foram migrados por rotina idempotente e a aplicação lê/grava a tabela relacional. A homologação operacional integral permanece condicionada à execução documentada dos fluxos autenticados reais, testes multiusuário entre organizações, recuperação de backup e revisão dos alertas de segurança. Não declarar certificação ISO ou conformidade regulatória com base apenas na existência desses recursos.
