@@ -2,21 +2,9 @@
   <img src="banner_industrial_capa_intelligence.gif" alt="Industrial CAPA Intelligence — Gestão de Não Conformidades, Análise de Causa Raiz e Ações Corretivas e Preventivas" width="100%" />
 </p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Industrial-Quality%20Governance-0B7285?style=for-the-badge" alt="Industrial Quality Governance" />
-  <img src="https://img.shields.io/badge/CAPA-Corrective%20%26%20Preventive%20Actions-087F5B?style=for-the-badge" alt="CAPA" />
-  <img src="https://img.shields.io/badge/Root%20Cause-Analysis-1971C2?style=for-the-badge" alt="Root Cause Analysis" />
-  <img src="https://img.shields.io/badge/Continuous-Improvement-6741D9?style=for-the-badge" alt="Continuous Improvement" />
-</p>
+<p align="center">   <img src="https://img.shields.io/badge/Industrial-Quality%20Governance-0B7285?style=for-the-badge" alt="Industrial Quality Governance" />   <img src="https://img.shields.io/badge/CAPA-Corrective%20%26%20Preventive%20Actions-087F5B?style=for-the-badge" alt="CAPA" />   <img src="https://img.shields.io/badge/Root%20Cause-Analysis-1971C2?style=for-the-badge" alt="Root Cause Analysis" />   <img src="https://img.shields.io/badge/Continuous-Improvement-6741D9?style=for-the-badge" alt="Continuous Improvement" /> </p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=20232A" alt="React 19" />
-  <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.7" />
-  <img src="https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 6" />
-  <img src="https://img.shields.io/badge/Supabase-2.57-3FCF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase 2.57" />
-  <img src="https://img.shields.io/badge/Vitest-2.1-6E9F18?style=flat-square&logo=vitest&logoColor=white" alt="Vitest 2.1" />
-  <img src="https://img.shields.io/badge/ESLint-9-4B32C3?style=flat-square&logo=eslint&logoColor=white" alt="ESLint 9" />
-</p>
+<p align="center">   <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=20232A" alt="React 19" />   <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.7" />   <img src="https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 6" />   <img src="https://img.shields.io/badge/Supabase-2.57-3FCF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase 2.57" />   <img src="https://img.shields.io/badge/Vitest-2.1-6E9F18?style=flat-square&logo=vitest&logoColor=white" alt="Vitest 2.1" />   <img src="https://img.shields.io/badge/ESLint-9-4B32C3?style=flat-square&logo=eslint&logoColor=white" alt="ESLint 9" /> </p>
 
 # Industrial CAPA Intelligence
 
